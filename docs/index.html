@@ -356,22 +356,26 @@
   :root[data-theme="dark"] .cta-label::after {
     display: none;
   }
-  /* The Firefox sub-link is the only interactive caption — brighten its
-     glow and reveal an underline on hover / keyboard focus. */
+  /* The browser caption is the only interactive caption — its links
+     glow brighter and light up the pill on hover / keyboard focus. */
   :root[data-theme="dark"] .cta-sub {
-    transition: box-shadow 160ms ease, border-color 160ms ease, text-shadow 160ms ease;
+    transition: box-shadow 160ms ease, border-color 160ms ease;
   }
-  :root[data-theme="dark"] .cta-sub:hover,
-  :root[data-theme="dark"] .cta-sub:focus-visible {
+  :root[data-theme="dark"] .cta-sub a {
+    color: inherit;
+    text-decoration-color: rgba(94, 226, 255, 0.45);
+    transition: text-shadow 160ms ease, text-decoration-color 160ms ease;
+  }
+  :root[data-theme="dark"] .cta-sub:has(a:hover, a:focus-visible) {
     border-color: rgba(94, 226, 255, 0.85);
-    text-shadow: 0 0 9px rgba(94, 226, 255, calc(0.95 * var(--glow-strength, 1)));
     box-shadow:
       0 0 calc(13px * var(--glow-strength, 1)) rgba(94, 226, 255, 0.55),
       inset 0 0 11px rgba(94, 226, 255, 0.22);
-    text-decoration: underline;
+  }
+  :root[data-theme="dark"] .cta-sub a:hover,
+  :root[data-theme="dark"] .cta-sub a:focus-visible {
+    text-shadow: 0 0 9px rgba(94, 226, 255, calc(0.95 * var(--glow-strength, 1)));
     text-decoration-color: rgba(94, 226, 255, 0.90);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 3px;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) .cta {
@@ -423,19 +427,23 @@
       display: none;
     }
     :root:not([data-theme="light"]) .cta-sub {
-      transition: box-shadow 160ms ease, border-color 160ms ease, text-shadow 160ms ease;
+      transition: box-shadow 160ms ease, border-color 160ms ease;
     }
-    :root:not([data-theme="light"]) .cta-sub:hover,
-    :root:not([data-theme="light"]) .cta-sub:focus-visible {
+    :root:not([data-theme="light"]) .cta-sub a {
+      color: inherit;
+      text-decoration-color: rgba(94, 226, 255, 0.45);
+      transition: text-shadow 160ms ease, text-decoration-color 160ms ease;
+    }
+    :root:not([data-theme="light"]) .cta-sub:has(a:hover, a:focus-visible) {
       border-color: rgba(94, 226, 255, 0.85);
-      text-shadow: 0 0 9px rgba(94, 226, 255, calc(0.95 * var(--glow-strength, 1)));
       box-shadow:
         0 0 calc(13px * var(--glow-strength, 1)) rgba(94, 226, 255, 0.55),
         inset 0 0 11px rgba(94, 226, 255, 0.22);
-      text-decoration: underline;
+    }
+    :root:not([data-theme="light"]) .cta-sub a:hover,
+    :root:not([data-theme="light"]) .cta-sub a:focus-visible {
+      text-shadow: 0 0 9px rgba(94, 226, 255, calc(0.95 * var(--glow-strength, 1)));
       text-decoration-color: rgba(94, 226, 255, 0.90);
-      text-decoration-thickness: 1px;
-      text-underline-offset: 3px;
     }
   }
 
@@ -1274,8 +1282,7 @@
           <span><b>mirepoix.recipes</b></span>
           <span class="arrow">↗</span>
         </a>
-        <a class="cta-sub" href="https://www.mozilla.org/firefox/new/" target="_blank" rel="noopener">Mozilla Firefox</a> or
-        <a class="cta-sub" href="https://ladybird.org/" target="_blank" rel="noopener">Ladybird</a> recommended
+        <p class="cta-sub"><a href="https://www.mozilla.org/firefox/new/" target="_blank" rel="noopener">Mozilla Firefox</a> or <a href="https://ladybird.org/" target="_blank" rel="noopener">Ladybird</a> recommended</p>
       </div>
     </div>
   </section>

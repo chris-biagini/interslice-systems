@@ -362,7 +362,17 @@ hr { border: 0; border-top: var(--bw-rule) solid var(--ink-0); margin: var(--sp-
   gap: 10px;
 }
 .cta-label { letter-spacing: 0.28em; }
-.cta-sub   { letter-spacing: 0.22em; margin-top: var(--sp-1); }
+/* .cta-sub is a sentence with inline links ("A or B recommended"), so
+   it flows as text: flex would split each word run into its own item. */
+.cta-sub   { display: block; letter-spacing: 0.22em; line-height: 1.8; margin: var(--sp-1) var(--sp-4) 0; text-align: center; text-wrap: balance; }
+.cta-sub a {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.cta-sub a:hover,
+.cta-sub a:focus-visible { color: var(--ink-magenta); }
 .cta-label::before,
 .cta-label::after {
   content: "";
