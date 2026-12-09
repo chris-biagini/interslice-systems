@@ -242,48 +242,75 @@
     }
   }
 
-  /* wordmark — set as live text so it can be enormous + crisp */
+  /* wordmark — set as live text so it can be enormous + crisp.
+     Tagline lockup: the name in heavy Zx Gamut, with SYSTEMS beneath as
+     a small line of capitals tracked out to the name's width.
+     --wm-tag-track is that tracking, in the tagline's own em. CSS can't
+     justify one word across a box, so it is a measured constant:
+       (ink width of the name − ink width of untracked SYSTEMS) / 6 gaps
+     It depends on both weights and on the name's tracking — re-measure
+     it when any of them changes (recipe in CLAUDE.md). */
   .wordmark {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: clamp(56px, 9vw, 124px);
-    letter-spacing: -0.06em;
+    --wm-name-weight: 900;
+    --wm-tag-weight: 200;
+    --wm-tag-track: 1.843em;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-family: var(--font-wordmark);
+    font-weight: var(--wm-name-weight);
+    /* Sized by width, and capped by height so the page still fits one
+       screen: the lockup is 1.125em tall, and the rest of the page
+       (paddings, motto, mark, CTA, footer) needs about 624px in dark
+       mode, the taller of the two. The height cap bottoms out at 85px,
+       its value at 720px tall; shorter windows scroll, as they always
+       have. It stops mattering above ~820px of height. */
+    font-size: clamp(56px, min(13vw, max(85px, (100vh - 624px) / 1.125)), 176px);
+    font-synthesis: none;
+    letter-spacing: -0.04em;
     line-height: 0.9;
     /* pull up to absorb the line-box's top half-leading so the wordmark
        sits visually a few pixels under the logo */
     margin: -0.18em 0 0;
     color: var(--fg);
-    text-wrap: balance;
+    white-space: nowrap;
   }
-  .wordmark i {
-    font-style: normal;
-    color: var(--fg);
-    /* font-rendered middot — no transform, keeps native baseline alignment */
-    /* optical balance: the dot's glyph has more right-side bearing than left,
-       so we ADD margin on the left and PULL margin on the right to even the gap. */
-    margin-left: 0.22em;
-    margin-right: 0.10em;
-    letter-spacing: 0; /* don't pull the dot into adjacent letters */
-  }
+  /* The name's ink sits off-center in its box: the "i" has a 0.047em
+     left bearing, while the negative tracking after the "e" pulls the
+     box's right edge 0.023em inside the ink. This margin (their sum)
+     re-centers the box on the ink, so the mark above and the tagline
+     below center on the letters themselves. Same at 800 and 900. */
+  .wordmark span { margin-right: 0.07em; }
   .wordmark b {
-    font-weight: 500;
-    color: var(--fg);
+    font-weight: var(--wm-tag-weight);
+    font-size: 0.27em;
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: var(--wm-tag-track);
+    /* the negative right margin cancels the tracking after the last
+       letter, so the line centers on its ink */
+    margin: 0.5em calc(-1 * var(--wm-tag-track)) 0 0;
   }
 
   /* Dark mode: live wordmark text stays in the DOM (accessibility tree
      reads it as "interslice systems"), but its visual paint is
      suppressed — the canvas paints its own phosphor copy at the same
-     layout position. Triple-activation pattern (see CLAUDE.md):
-     explicit dark OR (OS-dark AND not pinned-to-light). */
-  :root[data-theme="dark"] .wordmark,
-  :root[data-theme="dark"] .wordmark i,
-  :root[data-theme="dark"] .wordmark b {
+     layout position. The tube also gets its own weights: a 200-weight
+     tagline is no thicker than a scanline there, so the tagline goes
+     up to 400 and the name eases to 800 to keep the pair in proportion.
+     Triple-activation pattern (see CLAUDE.md): explicit dark OR
+     (OS-dark AND not pinned-to-light). */
+  :root[data-theme="dark"] .wordmark {
+    --wm-name-weight: 800;
+    --wm-tag-weight: 400;
+    --wm-tag-track: 1.779em;
     color: transparent;
   }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .wordmark,
-    :root:not([data-theme="light"]) .wordmark i,
-    :root:not([data-theme="light"]) .wordmark b {
+    :root:not([data-theme="light"]) .wordmark {
+      --wm-name-weight: 800;
+      --wm-tag-weight: 400;
+      --wm-tag-track: 1.779em;
       color: transparent;
     }
   }
@@ -1269,7 +1296,7 @@
         </g>
       </svg>
 
-      <h1 class="wordmark">interslice<i>·</i><b>systems</b></h1>
+      <h1 class="wordmark"><span>interslice</span> <b>systems</b></h1>
       </div><!-- /.brand : the CRT screen now wraps only logo + wordmark -->
 
       <!-- CTA lives on the cabinet, below and outside the CRT screen.
@@ -1472,16 +1499,9 @@
   // Wordmark phosphor color — pure #FFFFFF so all three phosphor stripes
   // light at max under the wordmark, matching the pure-RGB lobe scheme.
   const HERO_WORDMARK_COLOR = '#FFFFFF';
-
-  // Wordmark font stack — matches the live .wordmark's
-  // var(--font-display) (Space Grotesk).
-  const HERO_WORDMARK_FONT = '"Space Grotesk", "Hanken Grotesk", system-ui, sans-serif';
-
-  // Wordmark letter-spacing in em units — matches the live .wordmark's
-  // letter-spacing: -0.06em. Applied to canvas paints so glyph-internal
-  // tracking matches CSS; between-parts spacing comes from each part's
-  // own DOM rect, which already encodes the .wordmark i overrides.
-  const HERO_WORDMARK_LETTER_SPACING_EM = -0.06;
+  // The wordmark's face, size, weight, tracking and case are not
+  // repeated here: readLayout() takes them from the live .wordmark's
+  // computed style, so the CSS is their only home.
 
   // Halo bleed margin around the live brand box, in display px. The
   // canvas extends this many CSS pixels beyond .brand on each side so
@@ -1625,24 +1645,6 @@
     const wordmark = document.querySelector('.wordmark');
     if (!canvas || !brand || !mark || !wordmark || !window.CRT) return;
 
-    // Wrap each top-level child of .wordmark so all three glyph parts
-    // (interslice, ·, systems) have queryable bounding rects. Bare
-    // text nodes get a transparent <span>; existing element children
-    // just get the marker attribute. CSS inherits into the new spans,
-    // so visual layout is unchanged. Done once here so readLayout()
-    // can use [data-wordmark-part] as a stable selector.
-    for (const node of Array.from(wordmark.childNodes)) {
-      if (node.nodeType === Node.TEXT_NODE) {
-        if (!node.textContent.trim()) continue;
-        const span = document.createElement('span');
-        span.dataset.wordmarkPart = '';
-        span.textContent = node.textContent;
-        wordmark.replaceChild(span, node);
-      } else if (node.nodeType === Node.ELEMENT_NODE) {
-        node.dataset.wordmarkPart = '';
-      }
-    }
-
     let armsImg, hubImg, aquaImg;
     try {
       [armsImg, hubImg, aquaImg] = await Promise.all([
@@ -1666,15 +1668,15 @@
       } catch (_) { /* skip individual failures; sprinkle just doesn't appear in canvas */ }
     }));
 
-    // Wait for Space Grotesk to be loaded — measureText returns metrics
-    // for whatever font ctx.font resolves to, so a fallback like
-    // system-ui would produce wrong centering. document.fonts.load
-    // primes the font cache at one specific size; any other size we
-    // use after this resolves the same font face.
+    // Wait for the wordmark face to be loaded — the canvas paints with
+    // whatever font ctx.font resolves to, so before the load it would
+    // paint a fallback at the real face's layout positions. The face is
+    // one variable file, so loading it at any weight covers both parts.
     if (document.fonts && document.fonts.load) {
       try {
+        const wmStyle = window.getComputedStyle(wordmark);
         await Promise.all([
-          document.fonts.load('700 124px "Space Grotesk"'),
+          document.fonts.load(`${wmStyle.fontWeight} ${wmStyle.fontSize} ${wmStyle.fontFamily}`),
           // JetBrains Mono — the .cta-label and .cta-sub captions paint
           // into the CRT using this face. Without priming, the first
           // signal frame measures against a fallback mono and the
@@ -1704,18 +1706,7 @@
     function readLayout() {
       const brandRect    = brand.getBoundingClientRect();
       const markRect     = mark.getBoundingClientRect();
-      const wordmarkRect = wordmark.getBoundingClientRect();
       if (brandRect.width === 0 || brandRect.height === 0) return null;
-
-      const wmStyle = window.getComputedStyle(wordmark);
-      const fontPx = parseFloat(wmStyle.fontSize);
-      const lineHeight = parseFloat(wmStyle.lineHeight);
-      // CSS line-height < 1 puts the em-box top above the line-box top
-      // (the line box is shorter than the em). textBaseline 'top' in
-      // canvas anchors to the em-box top; bounding rect anchors to the
-      // line-box top. Offset by half the difference so the canvas text
-      // sits where the live text sits.
-      const emToLineBoxOffset = (fontPx - lineHeight) / 2;
 
       // Page-relative position of the canvas top-left (in page coords,
       // i.e. document scroll-position-independent — getBoundingClientRect
@@ -1783,18 +1774,26 @@
         });
       }
 
-      // Wordmark parts — each glyph piece (interslice, ·, systems) is
-      // anchored to its own DOM bounding rect, so canvas measureText
-      // semantics and CSS layout never disagree about widths or middot
-      // positioning. Per-part computed font-weight is captured because
-      // the middle <b> overrides the wordmark's default 700 with 500.
-      const wordmarkParts = Array.from(wordmark.querySelectorAll('[data-wordmark-part]')).map((el) => {
+      // Wordmark parts — the name and the tagline. Each is painted from
+      // its own DOM box and computed style, so the canvas copy follows
+      // the CSS lockup (face, per-medium weight, size, tracking, case)
+      // without restating any of it. Each part is a one-line flex item,
+      // so its rect is its line box and the baseline sits where CSS
+      // puts it: half the leading, then the font's ascent, down from
+      // the top. (The leading is negative when line-height < 1.)
+      const wordmarkParts = Array.from(wordmark.children).map((el) => {
         const r = el.getBoundingClientRect();
         const st = window.getComputedStyle(el);
+        const font = `${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;
+        logoCtx.font = font; // any 2D context can report the font's metrics
+        const m = logoCtx.measureText('x');
+        const halfLeading = (r.height - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2;
         return {
-          text: el.textContent,
+          text: st.textTransform === 'uppercase' ? el.textContent.toUpperCase() : el.textContent,
+          font,
+          letterSpacing: parseFloat(st.letterSpacing) || 0, // px; 'normal' → 0
           x: Math.round(r.left - brandRect.left + M),
-          weight: st.fontWeight || '400',
+          baselineY: Math.round(r.top - brandRect.top + M + halfLeading + m.fontBoundingBoxAscent),
         };
       });
 
@@ -1830,11 +1829,6 @@
         logoX:    Math.round(markRect.left - brandRect.left + M),
         logoY:    Math.round(markRect.top  - brandRect.top  + M),
         logoSize: Math.round(markRect.width),
-        wordmarkX:    Math.round(wordmarkRect.left - brandRect.left + M),
-        wordmarkTopY: Math.round(wordmarkRect.top  - brandRect.top  + M - emToLineBoxOffset),
-        wordmarkW:    Math.round(wordmarkRect.width),
-        wordmarkH:    Math.round(wordmarkRect.height),
-        fontPx,
         // Canvas top-left in page coords — used for dot-pattern phase.
         canvasPageX,
         canvasPageY,
@@ -1922,23 +1916,28 @@
 
       ctx.drawImage(logoCanvas, layout.logoX, layout.logoY);
 
-      // 3. Wordmark — paint each glyph part at its own DOM-anchored x.
-      //    The spans were injected at init time so all three parts
-      //    (interslice, ·, systems) have queryable bounding rects;
-      //    between-parts spacing (including the middot's .wordmark i
-      //    margins and letter-spacing: 0 override) comes from CSS for
-      //    free. textBaseline 'top' aligns to the em-box top;
-      //    wordmarkTopY already includes the em-vs-line-box offset.
+      // 3. Wordmark — paint each part (name, tagline) at its own
+      //    DOM-anchored position, in the font and tracking readLayout()
+      //    took from its computed style.
       ctx.fillStyle = HERO_WORDMARK_COLOR;
-      ctx.textBaseline = 'top';
-      const fontPx = layout.fontPx;
-      if ('letterSpacing' in ctx) {
-        ctx.letterSpacing = (fontPx * HERO_WORDMARK_LETTER_SPACING_EM) + 'px';
-      }
+      ctx.textBaseline = 'alphabetic';
       for (const part of layout.wordmarkParts) {
-        ctx.font = `${part.weight} ${fontPx}px ${HERO_WORDMARK_FONT}`;
-        ctx.fillText(part.text, part.x, layout.wordmarkTopY);
+        ctx.font = part.font;
+        if ('letterSpacing' in ctx) {
+          ctx.letterSpacing = part.letterSpacing + 'px';
+          ctx.fillText(part.text, part.x, part.baselineY);
+        } else {
+          // No canvas letter-spacing: place the glyphs one by one. This
+          // loses kerning, but keeps the widely tracked tagline spanning
+          // the name instead of bunching up at its left edge.
+          let x = part.x;
+          for (const ch of part.text) {
+            ctx.fillText(ch, x, part.baselineY);
+            x += ctx.measureText(ch).width + part.letterSpacing;
+          }
+        }
       }
+      if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
     }
 
     // Signal callback closure — reads `layout` (outer scope) plus the
@@ -2047,14 +2046,41 @@
     // Initial creation
     createTrinitron(readLayout()).then(syncWithTheme);
 
-    // Re-sync when OS preference changes
-    const colorMq = window.matchMedia('(prefers-color-scheme: dark)');
-    const colorHandler = () => syncWithTheme();
-    if (colorMq.addEventListener) colorMq.addEventListener('change', colorHandler);
-    else if (colorMq.addListener) colorMq.addListener(colorHandler);
+    // Rebuild the renderer if the live layout no longer matches the one
+    // it was built for; returns the build's promise, or null when
+    // nothing changed. Sub-pixel float drift can fire ResizeObserver
+    // without a real change; it doesn't count here, because every value
+    // compared is rounded or a computed-style string.
+    function rebuildIfLayoutChanged() {
+      const newLayout = readLayout();
+      if (!newLayout) return null;
+      if (layout
+          && newLayout.width  === layout.width
+          && newLayout.height === layout.height
+          && newLayout.logoSize === layout.logoSize
+          && JSON.stringify(newLayout.wordmarkParts) === JSON.stringify(layout.wordmarkParts)) {
+        return null;
+      }
+      return createTrinitron(newLayout);
+    }
 
-    // Re-sync when data-theme changes
-    const themeObserver = new MutationObserver(syncWithTheme);
+    // Re-sync when the theme changes. The wordmark's weights differ per
+    // medium, so the lockup changes size with the theme: re-read the
+    // layout before the tube comes on, or it would show the paper
+    // lockup until the resize observer's debounce caught up.
+    const themeHandler = () => {
+      const rebuild = isDark() ? rebuildIfLayoutChanged() : null;
+      if (rebuild) rebuild.then(syncWithTheme);
+      else syncWithTheme();
+    };
+
+    // ...on OS preference
+    const colorMq = window.matchMedia('(prefers-color-scheme: dark)');
+    if (colorMq.addEventListener) colorMq.addEventListener('change', themeHandler);
+    else if (colorMq.addListener) colorMq.addListener(themeHandler);
+
+    // ...and on data-theme
+    const themeObserver = new MutationObserver(themeHandler);
     themeObserver.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ['data-theme'],
@@ -2068,18 +2094,8 @@
     const resizeObs = new ResizeObserver(() => {
       if (resizeTimer) clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
-        const newLayout = readLayout();
-        if (!newLayout) return;
-        // Skip recreation if nothing meaningful changed (sub-pixel
-        // float drift can fire ResizeObserver without real layout change).
-        if (layout
-            && newLayout.width  === layout.width
-            && newLayout.height === layout.height
-            && newLayout.logoSize === layout.logoSize
-            && Math.abs(newLayout.fontPx - layout.fontPx) < 0.5) {
-          return;
-        }
-        createTrinitron(newLayout).then(syncWithTheme);
+        const rebuild = rebuildIfLayoutChanged();
+        if (rebuild) rebuild.then(syncWithTheme);
       }, 200);
     });
     resizeObs.observe(brand);

@@ -6,6 +6,16 @@
 /* ---------- Fonts (brand families, loaded from Google Fonts) ---------- */
 @import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=VT323&display=swap");
 
+/* Zx Gamut (0xType, SIL OFL 1.1 — fonts/ZxGamut-OFL.txt): the wordmark
+   face, self-hosted and unmodified. One variable file, every weight. */
+@font-face {
+  font-family: "Zx Gamut";
+  src: url("fonts/ZxGamut.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light dark;
 
@@ -106,7 +116,9 @@
      Body:    Hanken Grotesk   (humanist neutral, great manual reading)
      Mono:    JetBrains Mono   (system labels, part #s, console)
      CRT:     VT323            (use sparingly — system chrome only)
+     Wordmark: Zx Gamut        (the logotype only; falls back to Display)
   */
+  --font-wordmark: "Zx Gamut", "Space Grotesk", "Hanken Grotesk", system-ui, sans-serif;
   --font-display: "Space Grotesk", "Hanken Grotesk", system-ui, sans-serif;
   --font-body:    "Hanken Grotesk", -apple-system, system-ui, sans-serif;
   --font-mono:    "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
