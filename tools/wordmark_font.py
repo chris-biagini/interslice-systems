@@ -9,8 +9,8 @@ constants it prints into docs/index.html (see "Wordmark lockup" in CLAUDE.md).
 
 Source: https://github.com/0xType/Gamut, fonts/variable/ZxGamut[wght].woff2 (SIL OFL 1.1,
 no Reserved Font Name; a modified font still gets its own name). What changes:
-- the lowercase i loses its dot, and its stem's top gets the same cut as Gamut's l and t
-  (a short flat at the left, then a slope down to the right edge), per weight master;
+- the lowercase i loses its dot. Its stem keeps Gamut's flat top at the x-height, level with
+  the t's bar and the s (a slanted cut like the l's was tried and made the i look short);
 - the l is cut down to the t's height, keeping its own cut;
 - the nine letter pairs of "interslice" are kerned for the wordmark's two weights (KERN).
 Everything else, including every other glyph's spacing and kerning, is Gamut's.
@@ -58,14 +58,7 @@ def masters(name):
         out[key] = [(x + (d[i] or (0, 0))[0], y + (d[i] or (0, 0))[1]) for i, (x, y) in enumerate(base)]
     return out
 
-# The l's top: points 2 (top-left), 3 (end of the flat), 4 (top-right, lower). All three
-# carry explicit deltas in both masters, so masters() is exact for them.
 L = masters('l')
-cut = {}
-for m, p in L.items():
-    (x0, y0), (xf, yf), (x1, y1) = p[2], p[3], p[4]
-    assert y0 == yf
-    cut[m] = (xf - x0, (yf - y1) / (x1 - xf))   # flat width, slope (units down per unit right)
 
 # The i's stem: points 0..3 = (left,0) (left,top) (right,top) (right,0). Its deltas are sparse:
 # 0 and 2 are untouched and IUP-infer from neighbours with equal coordinates (0 takes 1's x
@@ -82,9 +75,7 @@ top = I['default'][1][1]
 
 def new_points(m):
     left, right = stemx[m]
-    flat, slope = cut[m]
-    xf = left + flat
-    return [(left, 0), (left, top), (xf, top), (right, round(top - (right - xf) * slope)), (right, 0)]
+    return [(left, 0), (left, top), (right, top), (right, 0)]
 
 pts = {m: new_points(m) for m in ('default', 'min', 'max')}
 pen = TTGlyphPen(None)

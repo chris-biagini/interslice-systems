@@ -9,8 +9,8 @@
 @import url("https://fonts.googleapis.com/css2?family=VT323&display=swap");
 
 /* Interslice Wordmark: the wordmark face. Zx Gamut (0xType), changed
-   only where the name needs it: the lowercase i has no dot and its
-   stem's top carries the same slanted cut as Gamut's l and t; the l is
+   only where the name needs it: the lowercase i has no dot (its stem
+   keeps Gamut's flat top, level with the t's bar and the s); the l is
    cut down to the t's height; and the nine letter pairs of "interslice"
    are kerned for the wordmark's weights, 800 and 900. Built by
    tools/wordmark_font.py (license: fonts/ZxGamut-OFL.txt; Gamut has no
@@ -156,7 +156,7 @@
 
   /* -------- TYPE --------
      The "Mix" pairing (Chris, 2026-12-09):
-     Wordmark: Interslice Wordmark (Zx Gamut, dotless slant-cut i; logotype only)
+     Wordmark: Interslice Wordmark (Zx Gamut, dotless flat-topped i; logotype only)
      Display:  Allo            (friendly grotesque, true oblique)
      Body:     Allo            (optical size follows font-size)
      Mono:     0xProto         (system labels, part #s, console; 400/700 only)
