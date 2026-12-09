@@ -8,11 +8,14 @@
    SIL OFL 1.1 license alongside. Only VT323 still comes from Google. */
 @import url("https://fonts.googleapis.com/css2?family=VT323&display=swap");
 
-/* Zx Gamut (0xType): the wordmark face, unmodified upstream file.
-   One variable file, every weight. */
+/* Interslice Wordmark: the wordmark face. Zx Gamut (0xType) with one
+   glyph redrawn: the lowercase i has no dot, and its stem's top carries
+   the same slanted cut as Gamut's l and t, matched per weight master
+   (license: fonts/ZxGamut-OFL.txt; Gamut has no Reserved Font Name, but
+   a modified font gets its own name). One variable file, every weight. */
 @font-face {
-  font-family: "Zx Gamut";
-  src: url("fonts/ZxGamut.woff2") format("woff2");
+  font-family: "Interslice Wordmark";
+  src: url("fonts/IntersliceWordmark.woff2") format("woff2");
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
@@ -150,13 +153,13 @@
 
   /* -------- TYPE --------
      The "Mix" pairing (Chris, 2026-12-09):
-     Wordmark: Zx Gamut        (the logotype only)
+     Wordmark: Interslice Wordmark (Zx Gamut, dotless slant-cut i; logotype only)
      Display:  Allo            (friendly grotesque, true oblique)
      Body:     Allo            (optical size follows font-size)
      Mono:     0xProto         (system labels, part #s, console; 400/700 only)
      CRT:      VT323           (use sparingly — system chrome only)
   */
-  --font-wordmark: "Zx Gamut", "Allo", system-ui, sans-serif;
+  --font-wordmark: "Interslice Wordmark", "Allo", system-ui, sans-serif;
   --font-display: "Allo", system-ui, sans-serif;
   --font-body:    "Allo", -apple-system, system-ui, sans-serif;
   --font-mono:    "0xProto", ui-monospace, "SFMono-Regular", Consolas, monospace;
