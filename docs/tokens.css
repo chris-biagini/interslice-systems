@@ -3,15 +3,52 @@
    "Building the future, tomorrow!"
    ============================================================= */
 
-/* ---------- Fonts (brand families, loaded from Google Fonts) ---------- */
-@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=VT323&display=swap");
+/* ---------- Fonts ----------
+   The brand faces are self-hosted from docs/fonts, each with its
+   SIL OFL 1.1 license alongside. Only VT323 still comes from Google. */
+@import url("https://fonts.googleapis.com/css2?family=VT323&display=swap");
 
-/* Zx Gamut (0xType, SIL OFL 1.1 — fonts/ZxGamut-OFL.txt): the wordmark
-   face, self-hosted and unmodified. One variable file, every weight. */
+/* Zx Gamut (0xType): the wordmark face, unmodified upstream file.
+   One variable file, every weight. */
 @font-face {
   font-family: "Zx Gamut";
   src: url("fonts/ZxGamut.woff2") format("woff2");
   font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+/* Allo (Josh Puckett): display + body. Cut from the upstream variable
+   font with roundness pinned at its default 50 ("Friendly"), weight
+   300–800 and optical size kept, subset to Latin — the same cut the
+   Mirepoix app ships. The oblique is upstream's own drawing, not a
+   slant, so the motto gets a true italic. */
+@font-face {
+  font-family: "Allo";
+  src: url("fonts/Allo-latin.woff2") format("woff2");
+  font-weight: 300 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Allo";
+  src: url("fonts/Allo-MediumOblique-latin.woff2") format("woff2");
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+/* 0xProto (0xType): mono — captions, labels, footer. Upstream Regular
+   and Bold, subset to Latin. */
+@font-face {
+  font-family: "0xProto";
+  src: url("fonts/0xProto-Regular-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "0xProto";
+  src: url("fonts/0xProto-Bold-latin.woff2") format("woff2");
+  font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
@@ -112,17 +149,18 @@
   --info:          var(--ink-cyan);
 
   /* -------- TYPE --------
-     Display: Space Grotesk    (geometric, slightly quirky terminals)
-     Body:    Hanken Grotesk   (humanist neutral, great manual reading)
-     Mono:    JetBrains Mono   (system labels, part #s, console)
-     CRT:     VT323            (use sparingly — system chrome only)
-     Wordmark: Zx Gamut        (the logotype only; falls back to Display)
+     The "Mix" pairing (Chris, 2026-12-09):
+     Wordmark: Zx Gamut        (the logotype only)
+     Display:  Allo            (friendly grotesque, true oblique)
+     Body:     Allo            (optical size follows font-size)
+     Mono:     0xProto         (system labels, part #s, console; 400/700 only)
+     CRT:      VT323           (use sparingly — system chrome only)
   */
-  --font-wordmark: "Zx Gamut", "Space Grotesk", "Hanken Grotesk", system-ui, sans-serif;
-  --font-display: "Space Grotesk", "Hanken Grotesk", system-ui, sans-serif;
-  --font-body:    "Hanken Grotesk", -apple-system, system-ui, sans-serif;
-  --font-mono:    "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
-  --font-crt:     "VT323", "JetBrains Mono", monospace;
+  --font-wordmark: "Zx Gamut", "Allo", system-ui, sans-serif;
+  --font-display: "Allo", system-ui, sans-serif;
+  --font-body:    "Allo", -apple-system, system-ui, sans-serif;
+  --font-mono:    "0xProto", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --font-crt:     "VT323", "0xProto", monospace;
 
   /* fluid type scale (1.250 — Major Third) */
   --fs-12:  0.75rem;
@@ -373,10 +411,10 @@ hr { border: 0; border-top: var(--bw-rule) solid var(--ink-0); margin: var(--sp-
   align-items: center;
   gap: 10px;
 }
-.cta-label { letter-spacing: 0.28em; }
+.cta-label { letter-spacing: 0.28em; white-space: nowrap; }
 /* .cta-sub is a sentence with inline links ("A or B recommended"), so
    it flows as text: flex would split each word run into its own item. */
-.cta-sub   { display: block; letter-spacing: 0.22em; line-height: 1.8; margin: var(--sp-1) var(--sp-4) 0; text-align: center; text-wrap: balance; }
+.cta-sub   { display: block; letter-spacing: 0.22em; line-height: 1.8; margin: var(--sp-1) 0 0; text-align: center; text-wrap: balance; }
 .cta-sub a {
   color: var(--fg);
   text-decoration: underline;
